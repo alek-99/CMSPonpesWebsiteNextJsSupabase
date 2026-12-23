@@ -11,10 +11,12 @@ const labels: Record<string, string> = {
   profil: "Profil Pondok",
   berita: "Berita & Artikel",
   kategori: "Kategori Berita",
+  tag: "Tag Berita",
   galeri: "Galeri",
   psb: "Penerimaan Santri Baru",
   periode: "Periode PSB",
   pendaftar: "Data Pendaftar",
+  dokumen: "Dokumen PSB",
   pesan: "Pesan Kontak",
   pengaturan: "Pengaturan Website",
 };

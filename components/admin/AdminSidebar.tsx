@@ -15,6 +15,8 @@ import {
   MessageSquare,
   ChevronRight,
   X,
+  Tags,
+  FileCheck2,
 } from "lucide-react";
 
 import { Separator } from "@/components/ui/separator";
@@ -49,6 +51,11 @@ const navigation = [
         icon: ClipboardList,
       },
       {
+        label: "Tag Berita",
+        href: "/admin/tag",
+        icon: Tags,
+      },
+      {
         label: "Galeri",
         href: "/admin/galeri",
         icon: Images,
@@ -67,6 +74,11 @@ const navigation = [
         label: "Data Pendaftar",
         href: "/admin/psb/pendaftar",
         icon: GraduationCap,
+      },
+      {
+        label: "Dokumen PSB",
+        href: "/admin/psb/dokumen",
+        icon: FileCheck2,
       },
       {
         label: "Pesan Kontak",
