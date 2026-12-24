@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import AdminSidebar from "./AdminSidebar";
 import AdminTopbar from "./AdminTopbar";
 import AdminMobileNavigation from "./AdminMobileNavigation";
@@ -18,16 +18,20 @@ export default function AdminLayout({
     <div className="min-h-dvh bg-[#f4f7fa]">
       {/* Desktop Sidebar */}
       <div className="hidden lg:block">
-        <AdminSidebar />
+        <Suspense fallback={null}>
+          <AdminSidebar />
+        </Suspense>
       </div>
 
       {/* Mobile Sidebar */}
       {sidebarOpen && (
         <div className="lg:hidden">
-          <AdminSidebar
-            open={sidebarOpen}
-            onClose={() => setSidebarOpen(false)}
-          />
+          <Suspense fallback={null}>
+            <AdminSidebar
+              open={sidebarOpen}
+              onClose={() => setSidebarOpen(false)}
+            />
+          </Suspense>
         </div>
       )}
 
@@ -45,7 +49,9 @@ export default function AdminLayout({
       </div>
 
       {/* Mobile Bottom Navigation */}
-      <AdminMobileNavigation />
+      <Suspense fallback={null}>
+        <AdminMobileNavigation />
+      </Suspense>
     </div>
   );
 }

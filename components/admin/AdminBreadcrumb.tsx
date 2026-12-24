@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { ChevronRight, Home } from "lucide-react";
 import { usePathname } from "next/navigation";
@@ -20,7 +21,7 @@ const labels: Record<string, string> = {
   pengaturan: "Pengaturan Website",
 };
 
-export default function AdminBreadcrumb() {
+function AdminBreadcrumbInner() {
   const pathname = usePathname();
 
   const segments = pathname.split("/").filter(Boolean);
@@ -51,5 +52,13 @@ export default function AdminBreadcrumb() {
         </div>
       ))}
     </div>
+  );
+}
+
+export default function AdminBreadcrumb() {
+  return (
+    <Suspense fallback={<div className="mb-7 h-5" />}>
+      <AdminBreadcrumbInner />
+    </Suspense>
   );
 }

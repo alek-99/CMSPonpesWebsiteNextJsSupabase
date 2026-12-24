@@ -1,5 +1,8 @@
+
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
+
 import { getAdmin } from "@/lib/supabase/admin";
 import LoginForm from "./login-form";
 
@@ -11,7 +14,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function AdminLoginPage() {
+async function AdminLoginContent() {
   const admin = await getAdmin();
 
   if (admin) {
@@ -42,5 +45,21 @@ export default async function AdminLoginPage() {
         </p>
       </div>
     </main>
+  );
+}
+
+function LoginFallback() {
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-[#f5f6f3]">
+      <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#19372d] border-t-transparent" />
+    </main>
+  );
+}
+
+export default function AdminLoginPage() {
+  return (
+    <Suspense fallback={<LoginFallback />}>
+      <AdminLoginContent />
+    </Suspense>
   );
 }
