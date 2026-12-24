@@ -1,4 +1,5 @@
 
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -15,6 +16,30 @@ import {
 import { periodeAktif, tanggal } from "@/lib/public/util";
 
 const serif = "font-[family-name:var(--font-amiri)]";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const p = await periodeAktif();
+  const title = p
+    ? `Informasi PSB ${p.tahun_ajaran} (${p.nama_periode})`
+    : "Informasi Penerimaan Santri Baru (PSB)";
+  const description =
+    p?.deskripsi ||
+    "Informasi jadwal, persyaratan, dan alur pendaftaran santri baru Pondok Pesantren Salafi Mansyaul Huda.";
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: "/psb",
+    },
+    openGraph: {
+      title,
+      description,
+      url: "/psb",
+      type: "website",
+    },
+  };
+}
 
 export default async function InfoPsb() {
   const p = await periodeAktif();

@@ -1,4 +1,5 @@
 
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { getPengaturan } from "@/lib/public/data";
@@ -17,6 +18,22 @@ import {
 
 const nomorWhatsapp = (nomor: string) =>
   nomor.replace(/\D/g, "");
+
+export const metadata: Metadata = {
+  title: "Kontak & Lokasi Pondok",
+  description:
+    "Hubungi Pondok Pesantren Salafi Mansyaul Huda melalui WhatsApp, email, peta lokasi, atau formulir pesan resmi.",
+  alternates: {
+    canonical: "/kontak",
+  },
+  openGraph: {
+    title: "Kontak Pondok Pesantren Mansyaul Huda",
+    description:
+      "Hubungi Pondok Pesantren Salafi Mansyaul Huda melalui WhatsApp, email, peta lokasi, atau formulir pesan resmi.",
+    url: "/kontak",
+    type: "website",
+  },
+};
 
 export default async function Kontak() {
   const d = await getPengaturan();

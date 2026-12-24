@@ -92,15 +92,25 @@ function validatePendaftarForm(formData: FormData) {
   const nama_ayah = String(formData.get("nama_ayah") ?? "").trim();
   const nama_ibu = String(formData.get("nama_ibu") ?? "").trim();
   const alamat_wali = String(formData.get("alamat_wali") ?? "").trim();
-  const no_hp_wali = normalizePhone(String(formData.get("no_hp_wali") ?? "").trim());
+  const no_hp_wali = normalizePhone(
+    String(formData.get("no_hp_wali") ?? "").trim(),
+  );
   const status = String(formData.get("status") ?? "menunggu");
-  const catatan_admin = String(formData.get("catatan_admin") ?? "").trim() || null;
-  const alasan_penolakan = String(formData.get("alasan_penolakan") ?? "").trim() || null;
+  const catatan_admin =
+    String(formData.get("catatan_admin") ?? "").trim() || null;
+  const alasan_penolakan =
+    String(formData.get("alasan_penolakan") ?? "").trim() || null;
 
   if (!Number.isInteger(periode_id) || periode_id <= 0) {
     throw new Error("Periode PSB wajib dipilih.");
   }
-  if (!nama_lengkap || !tempat_lahir || !tanggal_lahir || !alamat || !asal_sekolah) {
+  if (
+    !nama_lengkap ||
+    !tempat_lahir ||
+    !tanggal_lahir ||
+    !alamat ||
+    !asal_sekolah
+  ) {
     throw new Error("Seluruh data calon santri wajib diisi.");
   }
   if (!nama_ayah || !nama_ibu || !alamat_wali || !no_hp_wali) {
@@ -130,7 +140,9 @@ function validatePendaftarForm(formData: FormData) {
   };
 }
 
-export async function createPendaftar(formData: FormData): Promise<ActionResult> {
+export async function createPendaftar(
+  formData: FormData,
+): Promise<ActionResult> {
   try {
     const admin = await requireAdmin();
     const supabase = await createClient();
@@ -171,12 +183,16 @@ export async function createPendaftar(formData: FormData): Promise<ActionResult>
     console.error("CREATE PENDAFTAR:", error);
     return {
       success: false,
-      message: error instanceof Error ? error.message : "Gagal menambahkan pendaftar.",
+      message:
+        error instanceof Error ? error.message : "Gagal menambahkan pendaftar.",
     };
   }
 }
 
-export async function updatePendaftar(id: number, formData: FormData): Promise<ActionResult> {
+export async function updatePendaftar(
+  id: number,
+  formData: FormData,
+): Promise<ActionResult> {
   try {
     const admin = await requireAdmin();
     const supabase = await createClient();
@@ -229,22 +245,25 @@ export async function updatePendaftar(id: number, formData: FormData): Promise<A
     console.error("UPDATE PENDAFTAR:", error);
     return {
       success: false,
-      message: error instanceof Error ? error.message : "Gagal memperbarui pendaftar.",
+      message:
+        error instanceof Error ? error.message : "Gagal memperbarui pendaftar.",
     };
   }
 }
 
 export async function updateStatusPendaftar(
   id: number,
-  formData: FormData
+  formData: FormData,
 ): Promise<ActionResult> {
   try {
     const admin = await requireAdmin();
     const supabase = await createClient();
 
     const status = String(formData.get("status") ?? "");
-    const catatan_admin = String(formData.get("catatan_admin") ?? "").trim() || null;
-    const alasan_penolakan = String(formData.get("alasan_penolakan") ?? "").trim() || null;
+    const catatan_admin =
+      String(formData.get("catatan_admin") ?? "").trim() || null;
+    const alasan_penolakan =
+      String(formData.get("alasan_penolakan") ?? "").trim() || null;
 
     if (!PENDAFTAR_STATUS.includes(status as PendaftarStatus)) {
       throw new Error("Status tidak valid.");
@@ -280,7 +299,8 @@ export async function updateStatusPendaftar(
       pendaftar_id: id,
       status_sebelumnya: existing.status,
       status_baru: status as PendaftarStatus,
-      keterangan: alasan_penolakan || catatan_admin || `Status diperbarui ke ${status}.`,
+      keterangan:
+        alasan_penolakan || catatan_admin || `Status diperbarui ke ${status}.`,
       diubah_oleh: admin.id,
     });
 
@@ -291,7 +311,8 @@ export async function updateStatusPendaftar(
     console.error("UPDATE STATUS PENDAFTAR:", error);
     return {
       success: false,
-      message: error instanceof Error ? error.message : "Gagal memperbarui status.",
+      message:
+        error instanceof Error ? error.message : "Gagal memperbarui status.",
     };
   }
 }
@@ -306,23 +327,30 @@ export async function deletePendaftar(id: number): Promise<ActionResult> {
       .select("object_key")
       .eq("pendaftar_id", id);
 
-    const { error } = await supabase.from("psb_pendaftar").delete().eq("id", id);
+    const { error } = await supabase
+      .from("psb_pendaftar")
+      .delete()
+      .eq("id", id);
     if (error) throw error;
 
     await removePrivateFiles(
       supabase,
-      (docs ?? []).map((d) => d.object_key)
+      (docs ?? []).map((d) => d.object_key),
     );
 
     revalidatePath("/admin/psb/pendaftar");
     revalidatePath("/admin/psb/dokumen");
     revalidatePath("/admin/psb/periode");
-    return { success: true, message: "Data pendaftar dan dokumennya berhasil dihapus." };
+    return {
+      success: true,
+      message: "Data pendaftar dan dokumennya berhasil dihapus.",
+    };
   } catch (error) {
     console.error("DELETE PENDAFTAR:", error);
     return {
       success: false,
-      message: error instanceof Error ? error.message : "Gagal menghapus pendaftar.",
+      message:
+        error instanceof Error ? error.message : "Gagal menghapus pendaftar.",
     };
   }
 }
@@ -333,7 +361,7 @@ export async function deletePendaftar(id: number): Promise<ActionResult> {
 
 export async function upsertDokumenPsb(
   pendaftarId: number,
-  formData: FormData
+  formData: FormData,
 ): Promise<ActionResult> {
   let uploadedKey: string | null = null;
   try {
@@ -360,7 +388,7 @@ export async function upsertDokumenPsb(
     const uploaded = await uploadPrivateDocument(
       supabase,
       file,
-      `pendaftaran/${pendaftarId}/${jenis_dokumen}`
+      `pendaftaran/${pendaftarId}/${jenis_dokumen}`,
     );
     uploadedKey = uploaded.objectKey;
 
@@ -409,20 +437,41 @@ export async function upsertDokumenPsb(
     console.error("UPSERT DOKUMEN PSB:", error);
     return {
       success: false,
-      message: error instanceof Error ? error.message : "Gagal mengunggah dokumen.",
+      message:
+        error instanceof Error ? error.message : "Gagal mengunggah dokumen.",
     };
   }
 }
 
 export async function verifikasiDokumenPsb(
   dokumenId: number,
-  formData: FormData
+  formData: FormData,
 ): Promise<ActionResult> {
   try {
+    // ==========================================
+    // 1. AUTHENTICATION
+    // ==========================================
+
     const admin = await requireAdmin();
+
     const supabase = await createClient();
 
-    const status_verifikasi = String(formData.get("status_verifikasi") ?? "");
+    // ==========================================
+    // 2. VALIDASI ID
+    // ==========================================
+
+    if (!Number.isSafeInteger(dokumenId) || dokumenId <= 0) {
+      throw new Error("ID dokumen tidak valid.");
+    }
+
+    // ==========================================
+    // 3. VALIDASI FORM
+    // ==========================================
+
+    const status_verifikasi = String(
+      formData.get("status_verifikasi") ?? "",
+    ).trim();
+
     const catatan_verifikasi =
       String(formData.get("catatan_verifikasi") ?? "").trim() || null;
 
@@ -430,41 +479,102 @@ export async function verifikasiDokumenPsb(
       throw new Error("Status verifikasi dokumen tidak valid.");
     }
 
+    if (status_verifikasi === "tidak_valid" && !catatan_verifikasi) {
+      throw new Error("Alasan penolakan dokumen wajib diisi.");
+    }
+
+    if (catatan_verifikasi && catatan_verifikasi.length > 1000) {
+      throw new Error("Catatan verifikasi maksimal 1000 karakter.");
+    }
+
+    // ==========================================
+    // 4. CEK DOKUMEN
+    // ==========================================
+
     const { data: doc, error: findError } = await supabase
       .from("psb_dokumen")
-      .select("id, pendaftar_id")
+      .select("id, pendaftar_id, status_verifikasi")
       .eq("id", dokumenId)
-      .single();
+      .maybeSingle();
 
-    if (findError || !doc) {
+    if (findError) {
+      console.error("FIND DOKUMEN:", findError);
+      throw new Error("Gagal mengambil data dokumen.");
+    }
+
+    if (!doc) {
       throw new Error("Dokumen tidak ditemukan.");
     }
 
-    const { error } = await supabase
-      .from("psb_dokumen")
-      .update({
-        status_verifikasi: status_verifikasi as VerifikasiStatus,
-        catatan_verifikasi,
-        diverifikasi_oleh: admin.id,
-        diverifikasi_pada: new Date().toISOString(),
-      })
-      .eq("id", dokumenId);
+    // ==========================================
+    // 5. UPDATE DOKUMEN
+    // ==========================================
 
-    if (error) throw error;
+    const now = new Date().toISOString();
+
+    const payload = {
+      status_verifikasi: status_verifikasi as VerifikasiStatus,
+
+      catatan_verifikasi:
+        status_verifikasi === "tidak_valid" ? catatan_verifikasi : null,
+
+      diverifikasi_oleh: status_verifikasi === "menunggu" ? null : admin.id,
+
+      diverifikasi_pada: status_verifikasi === "menunggu" ? null : now,
+    };
+
+    const { data: updated, error: updateError } = await supabase
+      .from("psb_dokumen")
+      .update(payload)
+      .eq("id", dokumenId)
+      .select("id, status_verifikasi")
+      .single();
+
+    if (updateError || !updated) {
+      console.error("UPDATE DOKUMEN:", updateError);
+
+      throw new Error(
+        updateError?.message || "Gagal memperbarui status dokumen.",
+      );
+    }
+
+    // ==========================================
+    // 6. REFRESH CACHE
+    // ==========================================
 
     revalidatePath(`/admin/psb/pendaftar/${doc.pendaftar_id}`);
+
     revalidatePath("/admin/psb/dokumen");
-    return { success: true, message: "Status verifikasi dokumen diperbarui." };
+
+    // ==========================================
+    // 7. RESPONSE
+    // ==========================================
+
+    return {
+      success: true,
+      message:
+        status_verifikasi === "valid"
+          ? "Dokumen berhasil diverifikasi dan dinyatakan valid."
+          : status_verifikasi === "tidak_valid"
+            ? "Dokumen berhasil ditolak."
+            : "Status dokumen berhasil dikembalikan ke menunggu.",
+    };
   } catch (error) {
-    console.error("VERIFIKASI DOKUMEN:", error);
+    console.error("VERIFIKASI DOKUMEN PSB:", error);
+
     return {
       success: false,
-      message: error instanceof Error ? error.message : "Gagal memverifikasi dokumen.",
+      message:
+        error instanceof Error
+          ? error.message
+          : "Terjadi kesalahan saat memverifikasi dokumen.",
     };
   }
 }
 
-export async function deleteDokumenPsb(dokumenId: number): Promise<ActionResult> {
+export async function deleteDokumenPsb(
+  dokumenId: number,
+): Promise<ActionResult> {
   try {
     await requireAdmin();
     const supabase = await createClient();
@@ -479,7 +589,10 @@ export async function deleteDokumenPsb(dokumenId: number): Promise<ActionResult>
       throw new Error("Dokumen tidak ditemukan.");
     }
 
-    const { error } = await supabase.from("psb_dokumen").delete().eq("id", dokumenId);
+    const { error } = await supabase
+      .from("psb_dokumen")
+      .delete()
+      .eq("id", dokumenId);
     if (error) throw error;
 
     await removePrivateFiles(supabase, [existing.object_key]);
@@ -491,13 +604,14 @@ export async function deleteDokumenPsb(dokumenId: number): Promise<ActionResult>
     console.error("DELETE DOKUMEN:", error);
     return {
       success: false,
-      message: error instanceof Error ? error.message : "Gagal menghapus dokumen.",
+      message:
+        error instanceof Error ? error.message : "Gagal menghapus dokumen.",
     };
   }
 }
 
 export async function getDokumenSignedUrl(
-  dokumenId: number
+  dokumenId: number,
 ): Promise<ActionResult<{ url: string }>> {
   try {
     await requireAdmin();
@@ -519,7 +633,8 @@ export async function getDokumenSignedUrl(
     console.error("SIGNED URL DOKUMEN:", error);
     return {
       success: false,
-      message: error instanceof Error ? error.message : "Gagal membuka dokumen.",
+      message:
+        error instanceof Error ? error.message : "Gagal membuka dokumen.",
     };
   }
 }

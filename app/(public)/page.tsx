@@ -1,12 +1,16 @@
 
+import type { Metadata } from "next";
 import Link from "next/link";
-import { getBeranda } from "@/lib/public/data";
+import { getBeranda, getGaleriBeranda, getPengaturan } from "@/lib/public/data";
+import { DEFAULT_DESCRIPTION, getSiteUrl, SITE_NAME } from "@/lib/seo";
 import {
   ArrowUpRight,
   ArrowRight,
   BookOpen,
   CalendarDays,
   GraduationCap,
+  Images,
+  Camera,
 } from "lucide-react";
 
 const tanggal = (t: string) =>
@@ -17,8 +21,80 @@ const tanggal = (t: string) =>
 
 const serif = "font-[family-name:var(--font-amiri)]";
 
+export async function generateMetadata(): Promise<Metadata> {
+  const pengaturan = await getPengaturan();
+  const title =
+    pengaturan.seo_title ||
+    `${pengaturan.nama_pondok || SITE_NAME} — Pendidikan Islam Salafi, Ilmu & Adab`;
+  const description =
+    pengaturan.seo_description ||
+    pengaturan.deskripsi_singkat ||
+    DEFAULT_DESCRIPTION;
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: "/",
+    },
+    openGraph: {
+      title,
+      description,
+      url: "/",
+      type: "website",
+      locale: "id_ID",
+    },
+  };
+}
+
 export default async function Beranda() {
-  const { periode, sambutan, berita } = await getBeranda();
+  const [
+    { periode, sambutan, berita },
+    galeri,
+    pengaturan,
+  ] = await Promise.all([
+    getBeranda(),
+    getGaleriBeranda(),
+    getPengaturan(),
+  ]);
+
+  const siteUrl = getSiteUrl();
+  const namaPondok = pengaturan.nama_pondok || SITE_NAME;
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "EducationalOrganization",
+        "@id": `${siteUrl}/#organization`,
+        name: namaPondok,
+        url: siteUrl,
+        logo: `${siteUrl}/logo.png`,
+        description:
+          pengaturan.seo_description ||
+          pengaturan.deskripsi_singkat ||
+          DEFAULT_DESCRIPTION,
+        ...(pengaturan.alamat ? { address: pengaturan.alamat } : {}),
+        ...(pengaturan.email_kontak ? { email: pengaturan.email_kontak } : {}),
+        ...(pengaturan.nomor_whatsapp
+          ? { telephone: pengaturan.nomor_whatsapp }
+          : {}),
+        sameAs: [
+          pengaturan.link_facebook,
+          pengaturan.link_instagram,
+          pengaturan.link_youtube,
+        ].filter(Boolean),
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${siteUrl}/#website`,
+        url: siteUrl,
+        name: namaPondok,
+        inLanguage: "id-ID",
+        publisher: { "@id": `${siteUrl}/#organization` },
+      },
+    ],
+  };
 
   const hariIni = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Jakarta",
@@ -31,18 +107,20 @@ export default async function Beranda() {
 
   return (
     <main className="bg-[#F5F2EA] text-[#171713]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
 
       {/* ==========================================
           HERO EDITORIAL
       ========================================== */}
       <section className="relative min-h-[680px] overflow-hidden border-b-[8px] border-[#171713] bg-[#F5F2EA] md:min-h-[760px]">
 
-        {/* Aksen merah kanan */}
         <div className="absolute right-0 top-0 z-30 h-full w-3 bg-[#D94326] md:w-5" />
 
         <div className="relative mx-auto flex min-h-[680px] max-w-[1500px] flex-col px-5 pb-10 pt-5 md:min-h-[760px] md:px-12 md:pt-7">
 
-          {/* Top information */}
           <div className="relative z-20 grid grid-cols-3 border-b border-black/10 pb-4 text-[8px] font-bold uppercase tracking-[0.12em] md:text-[10px] md:tracking-[0.18em]">
             <div>
               <p className="text-[#D94326]">Menuntut Ilmu</p>
@@ -60,36 +138,28 @@ export default async function Beranda() {
             </div>
           </div>
 
-          {/* Main headline */}
           <div className="relative z-10 mt-7 md:mt-5">
             <h1 className="select-none text-center text-[clamp(4rem,13vw,12rem)] font-black uppercase leading-[0.76] tracking-[-0.09em] text-[#171713]">
-              ILMU
-              <span className="text-[#D94326]">&</span>
-              ADAB
+              ILMU<span className="text-[#D94326]">&</span>ADAB
             </h1>
 
             <p className="mt-5 text-center text-[9px] font-bold uppercase tracking-[0.35em] text-black/55 md:mt-7 md:text-xs">
-              Pondok Pesantren Salafi Mansyaul Huda
+              Pondok Pesantren Mansyaul Huda
             </p>
           </div>
 
-          {/* Main visual */}
           <div className="pointer-events-none absolute bottom-0 left-1/2 z-10 h-[390px] w-full -translate-x-1/2 md:h-[510px] md:w-[65%]">
-
-            {/* Foto utama */}
             <div className="absolute inset-x-0 bottom-0 flex h-full items-end justify-center">
               <img
                 src="/images/poto-bersama.png"
-                alt="Pondok Pesantren Salafi Mansyaul Huda"
+                alt="Pondok Pesantren Mansyaul Huda"
                 className="h-full w-full object-contain object-bottom"
               />
             </div>
 
-            {/* Decorative circle */}
             <div className="absolute bottom-0 left-1/2 -z-10 h-[280px] w-[280px] -translate-x-1/2 rounded-full bg-[#E8DFCF] md:h-[440px] md:w-[440px]" />
           </div>
 
-          {/* Left editorial text */}
           <div className="absolute left-5 top-[43%] z-20 hidden max-w-[170px] lg:block xl:left-12">
             <p className="text-[10px] font-bold uppercase tracking-widest text-[#D94326]">
               Pendidikan Islam
@@ -109,9 +179,7 @@ export default async function Beranda() {
             </Link>
           </div>
 
-          {/* Right PSB card */}
           <div className="absolute right-8 top-[42%] z-20 hidden w-[180px] rotate-2 border border-black/10 bg-white/90 p-3 shadow-xl backdrop-blur-sm transition hover:rotate-0 lg:block xl:right-16 xl:w-[210px]">
-
             <div className="flex items-center justify-between border-b border-black/10 pb-2">
               <span className="text-[9px] font-black uppercase tracking-wider">
                 PSB INFORMATION
@@ -156,7 +224,6 @@ export default async function Beranda() {
             </div>
           </div>
 
-          {/* Mobile information */}
           <div className="relative z-20 mt-auto flex flex-col items-center gap-4 pt-[280px] lg:hidden">
             <p className="max-w-xs text-center text-xs leading-6 text-black/65">
               Membentuk generasi berilmu, berakhlakul karimah, dan bermanfaat
@@ -181,7 +248,6 @@ export default async function Beranda() {
             </div>
           </div>
 
-          {/* Desktop CTA */}
           <div className="absolute bottom-10 left-1/2 z-30 hidden -translate-x-1/2 items-center gap-3 lg:flex">
             <Link
               href={buka ? "/psb/daftar" : "/psb"}
@@ -290,10 +356,7 @@ export default async function Beranda() {
             <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
               {berita.map((b, index) => (
                 <article key={b.id}>
-                  <Link
-                    href={`/berita/${b.slug}`}
-                    className="group block"
-                  >
+                  <Link href={`/berita/${b.slug}`} className="group block">
                     <div className="relative aspect-[4/3] overflow-hidden bg-[#E6DFD2]">
                       {b.gambar ? (
                         <img
@@ -343,6 +406,132 @@ export default async function Beranda() {
               ))}
             </div>
           )}
+        </div>
+      </section>
+
+      {/* ==========================================
+          GALERI KEGIATAN
+      ========================================== */}
+      <section className="overflow-hidden border-y border-black/10 bg-[#EAE5D9]">
+        <div className="mx-auto max-w-6xl px-5 py-16 md:px-10 md:py-24">
+
+          <div className="flex flex-col justify-between gap-5 border-b border-black/15 pb-7 md:flex-row md:items-end">
+            <div>
+              <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.25em] text-[#D94326]">
+                <Camera size={14} />
+                Dokumentasi Kegiatan
+              </p>
+
+              <h2 className={`${serif} mt-2 text-4xl font-bold md:text-5xl`}>
+                Cerita Dalam Gambar
+              </h2>
+
+              <p className="mt-2 max-w-lg text-sm leading-7 text-black/55">
+                Mengabadikan berbagai momen, aktivitas, dan perjalanan
+                pendidikan keluarga besar Pondok Pesantren Mansyaul Huda.
+              </p>
+            </div>
+
+            <Link
+              href="/galeri"
+              className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#D94326] transition hover:gap-4"
+            >
+              Lihat Semua Galeri
+              <ArrowUpRight size={16} />
+            </Link>
+          </div>
+
+          {galeri.length === 0 ? (
+            <div className="py-16 text-center">
+              <Images
+                size={40}
+                strokeWidth={1}
+                className="mx-auto text-black/25"
+              />
+
+              <p className="mt-4 text-sm text-black/50">
+                Belum ada dokumentasi kegiatan yang diterbitkan.
+              </p>
+            </div>
+          ) : (
+            <div className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
+              {galeri.map((foto, index) => {
+                const ukuran = [
+                  "md:col-span-2 md:row-span-2",
+                  "",
+                  "",
+                  "",
+                  "",
+                  "md:col-span-2",
+                  "",
+                  "",
+                ];
+
+                return (
+                  <Link
+                    key={foto.id}
+                    href="/galeri"
+                    className={`group relative block overflow-hidden bg-[#D9D0C0] ${
+                      ukuran[index % ukuran.length]
+                    }`}
+                  >
+                    <div className="aspect-square h-full min-h-[145px] md:min-h-[190px]">
+                      {foto.gambar ? (
+                        <img
+                          src={foto.gambar}
+                          alt={
+                            foto.alt_text ||
+                            foto.judul ||
+                            "Dokumentasi kegiatan pondok"
+                          }
+                          loading="lazy"
+                          className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
+                        />
+                      ) : (
+                        <div className="flex h-full items-center justify-center">
+                          <Images
+                            size={35}
+                            strokeWidth={1}
+                            className="text-black/20"
+                          />
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/5 to-transparent opacity-80 transition group-hover:opacity-100" />
+
+                    <div className="absolute inset-x-0 bottom-0 p-3 md:p-5">
+                      <span className="text-[8px] font-bold uppercase tracking-[0.2em] text-[#F18B73] md:text-[9px]">
+                        Mansyaul Huda / 0{index + 1}
+                      </span>
+
+                      <h3 className={`${serif} mt-1 line-clamp-2 text-sm font-bold leading-snug text-white md:text-xl`}>
+                        {foto.judul || "Dokumentasi Kegiatan"}
+                      </h3>
+                    </div>
+
+                    <div className="absolute right-3 top-3 flex h-8 w-8 translate-y-2 items-center justify-center rounded-full bg-white/90 text-[#171713] opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                      <ArrowUpRight size={16} />
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+
+          <div className="mt-10 flex items-center justify-between border-t border-black/10 pt-6">
+            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-black/40">
+              Momen dan Kenangan
+            </p>
+
+            <Link
+              href="/galeri"
+              className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-[#D94326] hover:gap-4"
+            >
+              Jelajahi Galeri
+              <ArrowRight size={14} />
+            </Link>
+          </div>
         </div>
       </section>
 

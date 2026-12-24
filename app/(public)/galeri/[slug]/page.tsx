@@ -1,4 +1,5 @@
 
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,6 +7,7 @@ import { notFound } from "next/navigation";
 import { Halaman } from "@/components/public/ui";
 import { createClient } from "@/lib/supabase/server";
 import { urlGambar } from "@/lib/public/util";
+import { getSiteUrl } from "@/lib/seo";
 
 import {
   ArrowLeft,
@@ -14,6 +16,47 @@ import {
   Images,
   ImageIcon,
 } from "lucide-react";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const supabase = await createClient();
+  const { data: album } = await supabase
+    .from("galeri_album")
+    .select("judul, deskripsi, cover_key")
+    .eq("slug", slug)
+    .eq("status", "terbit")
+    .maybeSingle();
+
+  if (!album) {
+    return {
+      title: "Album Tidak Ditemukan",
+      robots: { index: false, follow: false },
+    };
+  }
+
+  const cover = await urlGambar(album.cover_key);
+  const description =
+    album.deskripsi || `Dokumentasi foto kegiatan ${album.judul}.`;
+
+  return {
+    title: album.judul,
+    description,
+    alternates: {
+      canonical: `/galeri/${slug}`,
+    },
+    openGraph: {
+      title: album.judul,
+      description,
+      url: `/galeri/${slug}`,
+      type: "website",
+      images: cover ? [{ url: cover, alt: album.judul }] : [],
+    },
+  };
+}
 
 export default async function Album({
   params,
@@ -58,10 +101,23 @@ export default async function Album({
       )
     : null;
 
+  const siteUrl = getSiteUrl();
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ImageGallery",
+    name: album.judul,
+    description: album.deskripsi || `Album foto ${album.judul}`,
+    url: `${siteUrl}/galeri/${album.slug}`,
+  };
+
   return (
     // <Halaman judul={album.judul}>
 
       <main className="w-full overflow-hidden bg-[#F5F2EA] text-[#171713]">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
 
         {/* =====================================
             HERO DETAIL ALBUM

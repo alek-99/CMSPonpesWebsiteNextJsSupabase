@@ -1,9 +1,9 @@
-
 "use client";
 
 import { useState } from "react";
 import AdminSidebar from "./AdminSidebar";
 import AdminTopbar from "./AdminTopbar";
+import AdminMobileNavigation from "./AdminMobileNavigation";
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -15,35 +15,37 @@ export default function AdminLayout({
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#F5F7F6]">
+    <div className="min-h-dvh bg-[#f4f7fa]">
+      {/* Desktop Sidebar */}
       <div className="hidden lg:block">
         <AdminSidebar />
       </div>
 
+      {/* Mobile Sidebar */}
       {sidebarOpen && (
         <div className="lg:hidden">
-          <button
-            onClick={() => setSidebarOpen(false)}
-            aria-label="Tutup sidebar"
-            className="fixed inset-0 z-40 bg-black/50"
-          />
-
           <AdminSidebar
-            open
+            open={sidebarOpen}
             onClose={() => setSidebarOpen(false)}
           />
         </div>
       )}
 
-      <div className="min-h-screen lg:pl-[270px]">
+      {/* Main Application */}
+      <div className="min-h-dvh lg:pl-[270px]">
         <AdminTopbar
           onMenuClick={() => setSidebarOpen(true)}
         />
 
-        <main className="min-h-[calc(100vh-76px)] p-4 sm:p-6 lg:p-9">
-          {children}
+        <main className="min-h-[calc(100dvh-68px)] px-4 py-5 pb-28 sm:px-6 lg:px-8 lg:pb-8">
+          <div className="mx-auto w-full max-w-[1600px]">
+            {children}
+          </div>
         </main>
       </div>
+
+      {/* Mobile Bottom Navigation */}
+      <AdminMobileNavigation />
     </div>
   );
 }

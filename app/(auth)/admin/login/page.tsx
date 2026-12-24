@@ -1,6 +1,15 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getAdmin } from "@/lib/supabase/admin";
 import LoginForm from "./login-form";
+
+export const metadata: Metadata = {
+  title: "Login Admin",
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 export default async function AdminLoginPage() {
   const admin = await getAdmin();

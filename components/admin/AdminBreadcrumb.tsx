@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -30,7 +29,7 @@ export default function AdminBreadcrumb() {
     <div className="mb-7 flex flex-wrap items-center gap-2 text-xs">
       <Link
         href="/admin/dashboard"
-        className="flex items-center gap-1.5 text-slate-400 hover:text-[#19372D]"
+        className="flex items-center gap-1.5 text-slate-400 hover:text-[#4680ff]"
       >
         <Home size={14} />
         Home
@@ -41,7 +40,7 @@ export default function AdminBreadcrumb() {
           <ChevronRight size={13} className="text-slate-300" />
 
           {index === segments.length - 1 ? (
-            <span className="font-semibold text-[#19372D]">
+            <span className="font-semibold text-[#4680ff]">
               {labels[segment] || segment}
             </span>
           ) : (

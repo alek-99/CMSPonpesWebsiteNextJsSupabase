@@ -13,9 +13,16 @@ export default function Footer({
   data: Record<string, string>;
 }) {
   const namaPondok =
-    data.nama_pondok || "Pondok Pesantren Salafi Mansyaul Huda";
+    data.nama_pondok || "Pondok Pesantren Mansyaul Huda";
 
-  const whatsapp = data.nomor_whatsapp?.replace(/\D/g, "");
+  const rawWhatsapp = data.nomor_whatsapp?.replace(/\D/g, "") ?? "";
+  const whatsapp = rawWhatsapp.startsWith("0")
+    ? `62${rawWhatsapp.slice(1)}`
+    : rawWhatsapp;
+
+  const facebook = data.link_facebook || data.facebook;
+  const instagram = data.link_instagram || data.instagram;
+  const youtube = data.link_youtube || data.youtube;
 
   const navigasi = [
     ["Beranda", "/"],
@@ -46,7 +53,7 @@ export default function Footer({
             <div className="space-y-2 text-sm text-white/75">
               {data.email_kontak && (
                 <p>
-                  E :{" "}
+                  Email :{" "}
                   <a
                     href={`mailto:${data.email_kontak}`}
                     className="transition hover:text-white"
@@ -58,7 +65,7 @@ export default function Footer({
 
               {data.nomor_whatsapp && (
                 <p>
-                  P :{" "}
+                  Nomor Telepon :{" "}
                   <a
                     href={`https://wa.me/${whatsapp}`}
                     target="_blank"
@@ -68,6 +75,10 @@ export default function Footer({
                     {data.nomor_whatsapp}
                   </a>
                 </p>
+              )}
+
+              {!data.email_kontak && !data.nomor_whatsapp && (
+                <p className="text-white/45">Kontak belum tersedia.</p>
               )}
             </div>
           </div>
@@ -166,10 +177,10 @@ export default function Footer({
             </h3>
 
             <ul className="space-y-3 text-xs text-white/45 md:text-sm">
-              {data.facebook && (
+              {facebook && (
                 <li>
                   <a
-                    href={data.facebook}
+                    href={facebook}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 transition hover:text-white"
@@ -180,10 +191,10 @@ export default function Footer({
                 </li>
               )}
 
-              {data.instagram && (
+              {instagram && (
                 <li>
                   <a
-                    href={data.instagram}
+                    href={instagram}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 transition hover:text-white"
@@ -194,10 +205,10 @@ export default function Footer({
                 </li>
               )}
 
-              {data.youtube && (
+              {youtube && (
                 <li>
                   <a
-                    href={data.youtube}
+                    href={youtube}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 transition hover:text-white"
@@ -222,9 +233,9 @@ export default function Footer({
                 </li>
               )}
 
-              {!data.facebook &&
-                !data.instagram &&
-                !data.youtube &&
+              {!facebook &&
+                !instagram &&
+                !youtube &&
                 !whatsapp && (
                   <li>Media sosial belum tersedia.</li>
                 )}
@@ -263,7 +274,8 @@ export default function Footer({
       <div className="border-t border-white/[0.08] bg-[#0B0B0B]">
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-3 px-6 py-5 text-[11px] text-white/35 md:flex-row md:items-center md:px-10">
           <p>
-            © {new Date().getFullYear()} {namaPondok}. All Rights Reserved.
+            {data.footer_text ||
+              `© ${new Date().getFullYear()} ${namaPondok}. All Rights Reserved.`}
           </p>
 
           <p>

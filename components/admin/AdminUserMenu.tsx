@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -27,38 +26,38 @@ import { logoutAdmin } from "@/app/actions/auth";
 export default function AdminUserMenu() {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex items-center gap-3 rounded-xl p-1.5 outline-none transition hover:bg-slate-50">
+      <DropdownMenuTrigger className="flex items-center gap-2 rounded-xl p-1.5 outline-none transition hover:bg-white/15">
         <Avatar className="h-9 w-9">
-          <AvatarFallback className="bg-[#19372D] text-sm font-bold text-white">
+          <AvatarFallback className="bg-white text-sm font-bold text-[#4680ff]">
             A
           </AvatarFallback>
         </Avatar>
 
         <div className="hidden text-left sm:block">
-          <p className="text-xs font-semibold text-slate-800">
+          <p className="text-xs font-bold text-white">
             Administrator
           </p>
-          <p className="text-[11px] text-slate-400">
+          <p className="text-[10px] text-white/70">
             Super Admin
           </p>
         </div>
 
-        <ChevronDown size={15} className="text-slate-400" />
+        <ChevronDown size={14} className="hidden text-white/70 sm:block" />
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuLabel>
+      <DropdownMenuContent align="end" className="w-56 rounded-xl p-2">
+        <DropdownMenuLabel className="text-xs">
           Akun Administrator
         </DropdownMenuLabel>
 
         <DropdownMenuSeparator />
 
-        <DropdownMenuItem>
+        <DropdownMenuItem className="cursor-pointer rounded-lg py-2.5">
           <UserRound className="mr-2 h-4 w-4" />
           Profil Saya
         </DropdownMenuItem>
 
-        <DropdownMenuItem>
+        <DropdownMenuItem className="cursor-pointer rounded-lg py-2.5">
           <Settings className="mr-2 h-4 w-4" />
           Pengaturan Akun
         </DropdownMenuItem>
@@ -67,7 +66,7 @@ export default function AdminUserMenu() {
 
         <DropdownMenuItem
           onSelect={() => logoutAdmin()}
-          className="text-red-600 focus:text-red-600"
+          className="cursor-pointer rounded-lg py-2.5 text-red-600 focus:text-red-600"
         >
           <LogOut className="mr-2 h-4 w-4" />
           Keluar

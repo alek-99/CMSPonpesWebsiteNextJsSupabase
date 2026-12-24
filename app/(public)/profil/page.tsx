@@ -1,4 +1,5 @@
 
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -28,6 +29,22 @@ const labels: Record<string, string> = {
   sejarah: "Sejarah",
   visi: "Visi",
   misi: "Misi",
+};
+
+export const metadata: Metadata = {
+  title: "Profil Pondok Pesantren",
+  description:
+    "Mengenal sejarah, visi, misi, sambutan pimpinan, dan identitas resmi Pondok Pesantren Salafi Mansyaul Huda.",
+  alternates: {
+    canonical: "/profil",
+  },
+  openGraph: {
+    title: "Profil Pondok Pesantren Mansyaul Huda",
+    description:
+      "Sejarah, visi, misi, sambutan pimpinan, dan identitas resmi Pondok Pesantren Salafi Mansyaul Huda.",
+    url: "/profil",
+    type: "website",
+  },
 };
 
 export default async function Profil() {

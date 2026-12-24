@@ -1,4 +1,5 @@
 
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -23,6 +24,35 @@ type Cari = {
 };
 
 const PER = 6;
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<Cari>;
+}): Promise<Metadata> {
+  const { q = "", kategori = "" } = await searchParams;
+  const parts: string[] = ["Berita & Artikel"];
+  if (kategori) parts.push(`Kategori ${kategori}`);
+  if (q.trim()) parts.push(`Pencarian "${q.trim()}"`);
+
+  const title = parts.join(" — ");
+  const description =
+    "Kumpulan berita, artikel, pengumuman, dan dokumentasi kegiatan terbaru Pondok Pesantren Salafi Mansyaul Huda.";
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: "/berita",
+    },
+    openGraph: {
+      title,
+      description,
+      url: "/berita",
+      type: "website",
+    },
+  };
+}
 
 export default async function Berita({
   searchParams,

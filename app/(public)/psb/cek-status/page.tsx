@@ -96,14 +96,14 @@ export default function CekStatus() {
               <div className="mb-5 h-1 w-16 bg-[#D94326]" />
               <p className="max-w-sm text-base leading-relaxed text-[#171713]/65 md:text-lg">
                 Ketahui perkembangan pendaftaran calon santri Pondok Pesantren
-                Salafi Mansyaul Huda melalui halaman pemeriksaan status ini.
+                 Mansyaul Huda melalui halaman pemeriksaan status ini.
               </p>
             </div>
           </div>
 
           <div className="flex flex-col justify-between gap-4 border-t border-[#171713]/20 pt-5 sm:flex-row sm:items-center">
             <p className="text-xs uppercase tracking-[0.15em] text-[#171713]/50">
-              PSB — Pondok Pesantren Salafi Mansyaul Huda
+              PSB — Pondok Pesantren Mansyaul Huda
             </p>
 
             <Link

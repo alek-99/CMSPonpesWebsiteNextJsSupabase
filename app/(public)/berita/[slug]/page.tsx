@@ -1,10 +1,12 @@
 
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { createClient } from "@/lib/supabase/server";
 import { tanggal, urlGambar } from "@/lib/public/util";
+import { getSiteUrl, SITE_NAME } from "@/lib/seo";
 
 import {
   ArrowLeft,
@@ -32,25 +34,49 @@ async function ambil(slug: string) {
   return data;
 }
 
-export async function generateMetadata({ params }: Props) {
-  const b = await ambil((await params).slug);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const b = await ambil(slug);
 
   if (!b) {
     return {
       title: "Berita Tidak Ditemukan",
+      robots: { index: false, follow: false },
     };
   }
 
+  const title = b.meta_title || b.judul;
+  const description = b.meta_description || b.ringkasan;
+  const ogImage = b.og_image_key
+    ? await urlGambar(b.og_image_key)
+    : b.gambar_utama_key
+      ? await urlGambar(b.gambar_utama_key)
+      : null;
+
+  const canonical = b.canonical_url || `/berita/${b.slug}`;
+
   return {
-    title: b.meta_title || b.judul,
-    description: b.meta_description || b.ringkasan,
+    title,
+    description,
+    ...(b.focus_keyword ? { keywords: [b.focus_keyword] } : {}),
+    alternates: {
+      canonical,
+    },
     openGraph: {
-      title: b.meta_title || b.judul,
-      description: b.meta_description || b.ringkasan,
-      images: b.gambar_utama_key
-        ? [await urlGambar(b.gambar_utama_key)]
-        : [],
+      title: b.og_title || title,
+      description: b.og_description || description,
+      url: `/berita/${b.slug}`,
+      images: ogImage ? [{ url: ogImage, alt: b.gambar_alt || b.judul }] : [],
       type: "article",
+      publishedTime: b.diterbitkan_pada || b.dibuat_pada,
+      modifiedTime: b.diperbarui_pada || b.diterbitkan_pada || b.dibuat_pada,
+      locale: "id_ID",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: b.og_title || title,
+      description: b.og_description || description,
+      images: ogImage ? [ogImage] : [],
     },
   };
 }
@@ -61,9 +87,63 @@ export default async function Detail({ params }: Props) {
   if (!b) notFound();
 
   const gambar = await urlGambar(b.gambar_utama_key);
+  const siteUrl = getSiteUrl();
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "NewsArticle",
+        headline: b.judul,
+        description: b.ringkasan,
+        image: gambar ? [gambar] : [`${siteUrl}/logo.png`],
+        datePublished: b.diterbitkan_pada || b.dibuat_pada,
+        dateModified: b.diperbarui_pada || b.diterbitkan_pada || b.dibuat_pada,
+        mainEntityOfPage: {
+          "@type": "WebPage",
+          "@id": `${siteUrl}/berita/${b.slug}`,
+        },
+        publisher: {
+          "@type": "EducationalOrganization",
+          name: SITE_NAME,
+          logo: {
+            "@type": "ImageObject",
+            url: `${siteUrl}/logo.png`,
+          },
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Beranda",
+            item: siteUrl,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Berita",
+            item: `${siteUrl}/berita`,
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: b.judul,
+            item: `${siteUrl}/berita/${b.slug}`,
+          },
+        ],
+      },
+    ],
+  };
 
   return (
     <main className="overflow-hidden bg-[#F5F2EA] text-[#171713]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
 
       {/* =====================================
           HEADER

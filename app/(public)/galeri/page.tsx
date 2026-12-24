@@ -1,4 +1,5 @@
 
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -11,6 +12,22 @@ import {
   Images,
   CalendarDays,
 } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "Galeri Kegiatan Pondok",
+  description:
+    "Dokumentasi foto dan album kegiatan santri Pondok Pesantren Salafi Mansyaul Huda.",
+  alternates: {
+    canonical: "/galeri",
+  },
+  openGraph: {
+    title: "Galeri Kegiatan Pondok Pesantren Mansyaul Huda",
+    description:
+      "Dokumentasi foto dan album kegiatan santri Pondok Pesantren Salafi Mansyaul Huda.",
+    url: "/galeri",
+    type: "website",
+  },
+};
 
 export default async function Galeri() {
   const supabase = await createClient();
